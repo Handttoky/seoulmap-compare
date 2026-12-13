@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>서울 지도 비교</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous" defer></script>
+  <style>
+    body { margin: 0; color: #1d302a; background: #f3f2eb; font: 1rem/1.5 system-ui, sans-serif; }
+    main { max-width: 1120px; margin: auto; padding: clamp(16px, 4vw, 36px); }
+    h1 { margin: 0; font-size: clamp(26px, 5vw, 40px); }
+    p { margin: 6px 0 14px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 18px; margin: 16px 0 12px; }
+    label { display: grid; gap: 3px; }
+    select, button { padding: 7px 10px; border: 1px solid #a4b4a8; border-radius: 6px; color: inherit; background: #fff; font: inherit; }
+    button { cursor: pointer; }
+    input { max-width: 100%; accent-color: #28533f; }
+    a { color: #24533d; }
+    #map { height: clamp(340px, 67vh, 680px); border: 1px solid #b8c6ba; border-radius: 8px; background: #e4e8e0; }
+    #map-message { margin: 8px 0; }
+    .note { margin: 8px 0 0; font-size: 0.875rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>서울 지도 비교</h1>
+    <p>과거 지도를 현재 지도 위에 겹쳐 봅니다.</p>
+    <div class="controls">
+      <label>연도
+        <select id="year" disabled>
+          <option value="1963">1963년</option>
+          <option value="1969">1969년</option>
+          <option value="1975">1975년</option>
+        </select>
+      </label>
+      <label for="opacity">옛 지도 불투명도 <output id="level" for="opacity">55%</output>
+        <input id="opacity" type="range" min="0" max="100" value="55" disabled>
+      </label>
+      <button type="button" id="current" disabled>현재 지도만</button>
+      <a href="archive.html">옛 지도 원본</a>
+    </div>
+    <p id="map-message" role="status">지도를 불러오는 중입니다.</p>
+    <div id="map" aria-label="현재 지도와 과거 서울 지도 비교"></div>
+    <p class="note">옛 지도 출처 · 서울특별시 도시계획국 시설계획과. 기존 프로젝트의 표시 범위를 사용한 근사 정렬입니다.</p>
+  </main>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const status = document.querySelector('#map-message');
+      if (!window.L) {
+        status.textContent = '지도 라이브러리를 불러오지 못했습니다. 옛 지도 원본은 위 링크에서 볼 수 있습니다.';
+        document.querySelector('#map').hidden = true;
+        return;
+      }
+
+      const year = document.querySelector('#year');
+      const slider = document.querySelector('#opacity');
+      const level = document.querySelector('#level');
+      const current = document.querySelector('#current');
+      const map = L.map('map', { scrollWheelZoom: false }).setView([37.5331, 126.9760], 12);
+      let tilesLoaded = false;
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+      }).on('tileload', () => {
+        tilesLoaded = true;
+        status.hidden = true;
+      }).on('tileerror', () => {
+        if (!tilesLoaded) status.textContent = '현재 지도 타일을 불러오지 못했습니다. 옛 지도 원본은 위 링크에서 볼 수 있습니다.';
+      }).addTo(map);
+
+      const imageBounds = L.latLngBounds(
+        [37.5331 - 0.055, 126.9760 - 0.055 * 1597 / 688],
+        [37.5331 + 0.055, 126.9760 + 0.055 * 1597 / 688],
+      );
+      const imageDates = { '1963': '1963.12.31', '1969': '1969.12.31', '1975': '1975.06.11' };
+      const source = () => `images/${imageDates[year.value]}_서울특별시_도시계획국_시설계획과.png`;
+      const overlay = L.imageOverlay(source(), imageBounds, { opacity: 0.55, alt: '과거 서울 지도' }).addTo(map);
+      const showOpacity = () => {
+        overlay.setOpacity(Number(slider.value) / 100);
+        level.value = `${slider.value}%`;
+      };
+
+      year.addEventListener('change', () => overlay.setUrl(source()));
+      slider.addEventListener('input', showOpacity);
+      current.addEventListener('click', () => {
+        slider.value = 0;
+        showOpacity();
+      });
+      [year, slider, current].forEach((control) => { control.disabled = false; });
+    });
+  </script>
+</body>
+</html>

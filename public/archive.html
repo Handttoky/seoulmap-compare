@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>서울의 옛 지도 | 원본 둘러보기</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, "Malgun Gothic", sans-serif; color: #22382e; background: #f3f3eb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(1070px, 100%); margin: 0 auto; padding: 26px clamp(12px, 4vw, 32px); }
+    h1 { margin: 0; font-size: clamp(25px, 4vw, 39px); letter-spacing: -.05em; }
+    p { margin: 5px 0 14px; color: #515f52; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 0 0 10px; }
+    button, .image-link { border: 1px solid #c8d3c1; border-radius: 7px; background: #fff; color: #283e32; padding: 6px 10px; font: inherit; }
+    button[aria-pressed="true"] { background: #315644; border-color: #315644; color: white; }
+    .image-link { margin-left: auto; }
+    :is(button, a):focus-visible { outline: 2px solid #557b5d; outline-offset: 2px; }
+    figure { margin: 0; padding: 9px; background: #fff; border: 1px solid #d2d8c9; border-radius: 10px; }
+    figure img { display: block; width: 100%; height: auto; }
+    figcaption { padding: 8px 2px 2px; color: #515f52; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>서울의 옛 지도</h1>
+    <p>1963년, 1969년, 1975년에 제작된 지도 원본입니다.</p>
+    <nav aria-label="지도 연도">
+      <button type="button" data-image="1963.12.31_서울특별시_도시계획국_시설계획과.png" aria-pressed="true">1963년</button>
+      <button type="button" data-image="1969.12.31_서울특별시_도시계획국_시설계획과.png" aria-pressed="false">1969년</button>
+      <button type="button" data-image="1975.06.11_서울특별시_도시계획국_시설계획과.png" aria-pressed="false">1975년</button>
+      <a class="image-link" id="original-map" href="./images/1963.12.31_서울특별시_도시계획국_시설계획과.png">원본 크기로 보기</a>
+    </nav>
+    <figure>
+      <img id="archive-map" src="./images/1963.12.31_서울특별시_도시계획국_시설계획과.png" alt="1963년 서울 옛 지도">
+      <figcaption aria-live="polite"><span id="archive-year">1963년</span> · 서울특별시 도시계획국 시설계획과</figcaption>
+    </figure>
+  </main>
+  <script>
+    const years = [...document.querySelectorAll('[data-image]')];
+    const mapImage = document.getElementById('archive-map');
+    const originalMap = document.getElementById('original-map');
+    const archiveYear = document.getElementById('archive-year');
+    years.forEach(button => button.addEventListener('click', () => {
+      years.forEach(year => year.setAttribute('aria-pressed', String(button === year)));
+      const path = './images/' + button.dataset.image;
+      mapImage.src = path;
+      mapImage.alt = button.textContent + ' 서울 옛 지도';
+      originalMap.href = path;
+      archiveYear.textContent = button.textContent;
+    }));
+  </script>
+</body>
+</html>

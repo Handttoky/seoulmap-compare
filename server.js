@@ -1,5 +1,4 @@
 // server.js
-require('dotenv').config(); // 최상단에 추가하여 환경 변수를 로드합니다.
 const express = require('express');
 const path = require('path');
 const session = require('express-session');
@@ -28,6 +27,10 @@ app.use(session({
 }));
 
 // 정적 파일 서빙 (public 폴더)
+app.get('/api/map-config', (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.json({ mapsKey: process.env.GOOGLE_MAPS_BROWSER_KEY?.trim() || '' });
+});
 app.use(express.static(path.join(__dirname, 'public')));
 
 // 라우트 등록

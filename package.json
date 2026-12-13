@@ -1,9 +1,12 @@
 {
-  "name": "y",
+  "name": "seoul-map-compare",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "server.js",
+  "engines": {
+    "node": ">=22.9.0"
+  },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node --env-file-if-exists=.env server.js"
   },
   "author": "",
   "license": "ISC",

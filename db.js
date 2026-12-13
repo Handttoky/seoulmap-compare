@@ -1,5 +1,4 @@
 // db.js
-require('dotenv').config(); // 이 줄을 맨 위에 추가하세요
 const mysql = require('mysql2/promise');
 
 const pool = mysql.createPool({

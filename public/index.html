@@ -27,7 +27,13 @@
   </div>
 
   <!-- 지도 영역 -->
-  <div id="map"></div>
+  <section id="mapStatus" class="map-status" aria-live="polite">
+    <h1>서울의 1963·1969·1975년 지도</h1>
+    <p id="mapStatusText">Google 지도를 불러오는 중입니다.</p>
+    <a href="compare-preview.html">키 없이 지도 비교하기</a> ·
+    <a href="archive.html">옛 지도 원본 보기</a>
+  </section>
+  <div id="map" hidden></div>
 
   <!-- 연도별 지도 토글 버튼 -->
   <div id="buttons">
@@ -65,13 +71,9 @@
   </div>
 
   <!-- 구글 지도 + Places 라이브러리 (자동완성 위해 libraries=places) -->
-  <script 
-    src="https://maps.googleapis.com/maps/api/js?key=YOUR_API_KEY&libraries=places&callback=initMap"
-    async defer>
-  </script>
-
   <!-- 커스텀 JS -->
   <script src="script.js"></script>
+  <script src="map-loader.js"></script>
 
   <div class="source">
     <div>Source</div>
